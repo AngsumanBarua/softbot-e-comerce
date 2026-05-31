@@ -1,0 +1,114 @@
+<div class="page-wrapper">
+  <div class="product-list-page container page-content">
+    <div class="page-header">
+      <h1 class="section-title">
+        @if (searchQuery) {
+          Search: "{{ searchQuery }}"
+        } @else if (selectedCategoryName) {
+          {{ selectedCategoryName }}
+        } @else {
+          All Products
+        }
+      </h1>
+      <p class="text-secondary text-sm">{{ filteredProducts.length }} products found</p>
+    </div>
+
+    <div class="product-list-layout">
+      <!-- Filters Sidebar -->
+      <aside class="filters-sidebar" [class.open]="filtersOpen">
+        <div class="filters-header">
+          <h3>Filters</h3>
+          <button class="btn btn-ghost btn-sm show-mobile" (click)="filtersOpen = false">✕</button>
+        </div>
+
+        <!-- Categories -->
+        <div class="filter-section">
+          <h4 class="filter-title">Categories</h4>
+          @for (cat of categories; track cat.id) {
+            <label class="form-checkbox">
+              <input type="checkbox" [checked]="selectedCategories.includes(cat.id)"
+                (change)="toggleCategory(cat.id)" />
+              {{ cat.name }}
+            </label>
+          }
+        </div>
+
+        <!-- Price Range -->
+        <div class="filter-section">
+          <h4 class="filter-title">Price Range</h4>
+          <div class="price-range-inputs">
+            <input type="number" class="form-input" placeholder="Min" [(ngModel)]="minPrice"
+              (change)="applyFilters()" min="0" />
+            <span class="text-secondary">—</span>
+            <input type="number" class="form-input" placeholder="Max" [(ngModel)]="maxPrice"
+              (change)="applyFilters()" min="0" />
+          </div>
+        </div>
+
+        <!-- Sort -->
+        <div class="filter-section">
+          <h4 class="filter-title">Sort By</h4>
+          <select class="form-select" [(ngModel)]="sortBy" (change)="applyFilters()">
+            <option value="newest">Newest First</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+          </select>
+        </div>
+
+        <button class="btn btn-outline btn-sm btn-block" (click)="clearFilters()">Clear All Filters</button>
+      </aside>
+
+      <!-- Products Grid -->
+      <div class="products-main">
+        <!-- Mobile filter toggle -->
+        <div class="mobile-filter-bar show-mobile">
+          <button class="btn btn-outline btn-sm" (click)="filtersOpen = true">🔍 Filters</button>
+          <select class="form-select" [(ngModel)]="sortBy" (change)="applyFilters()" style="max-width: 180px;">
+            <option value="newest">Newest First</option>
+            <option value="price-low">Price: Low → High</option>
+            <option value="price-high">Price: High → Low</option>
+          </select>
+        </div>
+
+        @if (paginatedProducts.length > 0) {
+          <div class="product-grid grid grid-4">
+            @for (product of paginatedProducts; track product.id) {
+              <app-product-card [product]="product" [display]="getDisplay(product)" />
+            }
+          </div>
+
+          <!-- Pagination -->
+          @if (totalPages > 1) {
+            <div class="pagination">
+              <button class="pagination-btn" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
+                ← Prev
+              </button>
+              @for (page of pageNumbers; track page) {
+                <button class="pagination-btn" [class.active]="page === currentPage"
+                  (click)="goToPage(page)">
+                  {{ page }}
+                </button>
+              }
+              <button class="pagination-btn" [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">
+                Next →
+              </button>
+            </div>
+          }
+        } @else {
+          <app-empty-state
+            icon="🔍"
+            title="No products found"
+            subtitle="Try adjusting your filters or search query"
+            actionLabel="Clear Filters"
+            (actionClick)="clearFilters()"
+          />
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile filter overlay -->
+@if (filtersOpen) {
+  <div class="filter-overlay show-mobile" (click)="filtersOpen = false"></div>
+}

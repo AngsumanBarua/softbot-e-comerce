@@ -1,0 +1,65 @@
+<div class="page-wrapper">
+  <div class="auth-page container">
+    <div class="auth-card card animate-scaleIn">
+      <div class="auth-header">
+        <h1>Create Account</h1>
+        <p>Join us and start shopping today</p>
+      </div>
+
+      <form (ngSubmit)="onRegister()" class="auth-form">
+        <div class="form-group">
+          <label class="form-label" for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" class="form-input" [class.error]="submitted && !name"
+            placeholder="Enter your full name" [(ngModel)]="name" name="name" required />
+          @if (submitted && !name) { <span class="form-error">Name is required</span> }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" class="form-input" [class.error]="submitted && !email"
+            placeholder="Enter your email" [(ngModel)]="email" name="email" required />
+          @if (submitted && !email) { <span class="form-error">Email is required</span> }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-mobile">Mobile Number</label>
+          <input type="tel" id="reg-mobile" class="form-input" [class.error]="submitted && !mobile"
+            placeholder="e.g. 01711111111" [(ngModel)]="mobile" name="mobile" required />
+          @if (submitted && !mobile) { <span class="form-error">Mobile number is required</span> }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-address">Delivery Address</label>
+          <textarea id="reg-address" class="form-textarea" [class.error]="submitted && !address"
+            placeholder="Enter your delivery address" [(ngModel)]="address" name="address" required rows="2"></textarea>
+          @if (submitted && !address) { <span class="form-error">Address is required</span> }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password</label>
+          <input type="password" id="reg-password" class="form-input" [class.error]="submitted && !password"
+            placeholder="Min 6 characters" [(ngModel)]="password" name="password" required />
+          @if (submitted && !password) { <span class="form-error">Password is required</span> }
+          @if (submitted && password && password.length < 6) { <span class="form-error">Password must be at least 6 characters</span> }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-confirm">Confirm Password</label>
+          <input type="password" id="reg-confirm" class="form-input" [class.error]="submitted && password !== confirmPassword"
+            placeholder="Re-enter your password" [(ngModel)]="confirmPassword" name="confirmPassword" required />
+          @if (submitted && password !== confirmPassword) { <span class="form-error">Passwords do not match</span> }
+        </div>
+
+        @if (errorMessage) {
+          <div class="auth-error">{{ errorMessage }}</div>
+        }
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
+      </form>
+
+      <div class="auth-footer">
+        <p>Already have an account? <a routerLink="/login">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,62 @@
+<div class="product-card" [class.out-of-stock]="product.stockQuantity === 0" (click)="onCardClick()">
+  <!-- Image -->
+  <div class="card-image">
+    @if (product.images[0]) {
+      <img [src]="product.images[0]" [alt]="product.name" class="card-image-img" />
+    } @else {
+      <div class="card-image-placeholder">
+        <span>{{ product.name.charAt(0) }}</span>
+      </div>
+    }
+
+    <!-- Badges -->
+    <div class="card-badges">
+      @if (display.hasActiveOffer) {
+        <span class="badge badge-accent">{{ display.discountPercentage }}% OFF</span>
+      }
+      @if (product.stockQuantity === 0) {
+        <span class="badge badge-error">Out of Stock</span>
+      }
+    </div>
+
+    @if (display.hasActiveOffer) {
+      <div class="sale-ribbon">On Sale</div>
+    }
+  </div>
+
+  <!-- Content -->
+  <div class="card-content">
+    <!-- Categories -->
+    <div class="card-categories">
+      @for (cat of display.categoryNames.slice(0, 2); track cat) {
+        <span class="badge badge-neutral">{{ cat }}</span>
+      }
+    </div>
+
+    <h3 class="card-title">{{ product.name }}</h3>
+
+    <!-- Price -->
+    <div class="card-price">
+      @if (display.hasActiveOffer) {
+        <span class="price-original line-through">৳{{ product.price | number }}</span>
+      }
+      <span class="price-current" [class.has-discount]="display.hasActiveOffer">
+        ৳{{ display.discountedPrice | number }}
+      </span>
+    </div>
+
+    <!-- Action -->
+    <button
+      class="btn btn-primary btn-sm btn-block card-action"
+      [disabled]="product.stockQuantity === 0"
+      (click)="onAddToCart($event)"
+      id="add-to-cart-{{ product.id }}"
+    >
+      @if (product.stockQuantity === 0) {
+        Out of Stock
+      } @else {
+        Add to Cart
+      }
+    </button>
+  </div>
+</div>

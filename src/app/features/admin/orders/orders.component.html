@@ -1,0 +1,149 @@
+<div class="admin-orders">
+  <h1 class="section-title">Order Management</h1>
+
+  <div class="order-tabs">
+    <button class="order-tab" [class.active]="activeTab() === 'requested'" (click)="setTab('requested')">
+      Requested
+      <span class="tab-count">{{ requestedCount() }}</span>
+    </button>
+    <button class="order-tab" [class.active]="activeTab() === 'pending'" (click)="setTab('pending')">
+      Pending
+      <span class="tab-count">{{ pendingCount() }}</span>
+    </button>
+    <button class="order-tab" [class.active]="activeTab() === 'rejected'" (click)="setTab('rejected')">
+      Rejected
+    </button>
+    <button class="order-tab" [class.active]="activeTab() === 'history'" (click)="setTab('history')">
+      History
+    </button>
+  </div>
+
+  @if (activeTab() === 'requested' || activeTab() === 'pending') {
+    <p class="tab-summary text-secondary text-sm">
+      @if (activeTab() === 'requested') {
+        <strong>{{ requestedCount() }}</strong> new order(s) awaiting review
+      } @else {
+        <strong>{{ pendingCount() }}</strong> approved order(s) not yet delivered
+      }
+    </p>
+  }
+
+  <div class="orders-layout">
+    <div class="orders-list card">
+      @if (filteredOrders().length > 0) {
+        @for (order of filteredOrders(); track order.id) {
+          <button type="button" class="order-list-item"
+            [class.selected]="selectedOrder()?.id === order.id"
+            (click)="selectOrder(order)">
+            <div class="order-list-main">
+              <strong>{{ order.referenceNumber }}</strong>
+              <span class="text-xs text-secondary">{{ order.createdAt | date:'medium' }}</span>
+            </div>
+            <div class="order-list-meta">
+              <span>{{ order.customerName }}</span>
+              <span class="font-bold">৳{{ order.totalAmount | number }}</span>
+            </div>
+          </button>
+        }
+      } @else {
+        <p class="text-center text-secondary" style="padding: 40px 16px">No orders in this tab</p>
+      }
+    </div>
+
+    @if (selectedOrder(); as order) {
+      <div class="order-detail card animate-fadeIn">
+        <div class="flex-between" style="margin-bottom: var(--space-md)">
+          <h3>{{ order.referenceNumber }}</h3>
+          <button class="btn btn-ghost btn-sm" (click)="closeDetail()">✕</button>
+        </div>
+
+        <span class="badge"
+          [class.badge-warning]="order.status === OrderStatus.Requested"
+          [class.badge-info]="order.status === OrderStatus.Pending"
+          [class.badge-error]="order.status === OrderStatus.Rejected"
+          [class.badge-success]="order.status === OrderStatus.Delivered">
+          {{ order.status }}
+        </span>
+
+        <div class="detail-section">
+          <h4>Customer</h4>
+          <p><strong>{{ order.customerName }}</strong></p>
+          <p class="text-sm text-secondary">{{ order.customerMobile }}</p>
+          @if (order.customerEmail) {
+            <p class="text-sm text-secondary">{{ order.customerEmail }}</p>
+          }
+          <p class="text-sm">{{ order.deliveryAddress }}</p>
+          <p class="text-sm text-secondary">{{ zoneLabel(order) }}</p>
+        </div>
+
+        <div class="detail-section">
+          <h4>Items</h4>
+          @for (item of order.items; track item.productId) {
+            <div class="detail-row">
+              <span>{{ item.productName }} × {{ item.quantity }}</span>
+              <span>৳{{ item.total | number }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="detail-section">
+          <div class="detail-row">
+            <span>Subtotal</span><span>৳{{ order.subtotal | number }}</span>
+          </div>
+          <div class="detail-row">
+            <span>Delivery</span><span>৳{{ order.deliveryCharge | number }}</span>
+          </div>
+          <div class="detail-row font-bold">
+            <span>Total</span><span>৳{{ order.totalAmount | number }}</span>
+          </div>
+          <div class="detail-row text-sm text-secondary">
+            <span>Payment</span><span>{{ order.paymentMethod }}</span>
+          </div>
+        </div>
+
+        @if (order.rejectionNote) {
+          <div class="rejection-note">
+            <strong>Rejection note:</strong> {{ order.rejectionNote }}
+          </div>
+        }
+
+        <div class="order-actions">
+          @if (order.status === OrderStatus.Requested) {
+            <button class="btn btn-primary" (click)="approveOrder(order)">Approve</button>
+            <button class="btn btn-outline text-error" (click)="openRejectModal(order)">Reject</button>
+          }
+          @if (order.status === OrderStatus.Pending) {
+            <button class="btn btn-success" (click)="markDelivered(order)">Mark Delivered</button>
+            <button class="btn btn-outline text-error" (click)="openRejectModal(order)">Reject</button>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="order-detail-placeholder card">
+        <p class="text-secondary text-center">Select an order to view details</p>
+      </div>
+    }
+  </div>
+</div>
+
+@if (showRejectModal && orderToReject) {
+  <div class="modal-overlay" (click)="closeRejectModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Reject Order {{ orderToReject.referenceNumber }}</h3>
+        <button class="btn btn-ghost btn-icon" (click)="closeRejectModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Internal rejection reason *</label>
+          <textarea class="form-textarea" [(ngModel)]="rejectionNote"
+            placeholder="Reason for rejection (visible to customer)" rows="4"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" (click)="closeRejectModal()">Cancel</button>
+        <button class="btn btn-primary" (click)="confirmReject()">Confirm Reject</button>
+      </div>
+    </div>
+  </div>
+}

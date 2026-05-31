@@ -1,0 +1,97 @@
+<div class="page-wrapper">
+  <div class="cart-page container page-content">
+    <h1 class="section-title">Shopping Cart</h1>
+
+    @if (cartService.items().length > 0) {
+      <div class="cart-layout">
+        <!-- Cart Items -->
+        <div class="cart-items">
+          @for (item of cartService.items(); track item.productId) {
+            <div class="cart-item card animate-fadeIn">
+              <div class="cart-item-image">
+                <div class="item-placeholder">{{ item.productName.charAt(0) }}</div>
+              </div>
+
+              <div class="cart-item-info">
+                <h3 class="item-name">
+                  <a [routerLink]="['/products', item.productId]">{{ item.productName }}</a>
+                </h3>
+                <div class="item-price">
+                  @if (item.price !== item.discountedPrice) {
+                    <span class="line-through text-sm">৳{{ item.price | number }}</span>
+                  }
+                  <span class="text-accent font-bold">৳{{ item.discountedPrice | number }}</span>
+                </div>
+              </div>
+
+              <div class="cart-item-qty">
+                <div class="qty-stepper">
+                  <button (click)="updateQty(item.productId, item.quantity - 1)"
+                    [disabled]="item.quantity <= 1">−</button>
+                  <span class="qty-value">{{ item.quantity }}</span>
+                  <button (click)="updateQty(item.productId, item.quantity + 1)"
+                    [disabled]="item.quantity >= item.maxQuantity">+</button>
+                </div>
+              </div>
+
+              <div class="cart-item-total">
+                <span class="font-bold">৳{{ (item.discountedPrice * item.quantity) | number }}</span>
+              </div>
+
+              <button class="btn btn-ghost btn-icon cart-item-remove"
+                (click)="removeItem(item.productId, item.productName)">
+                🗑️
+              </button>
+            </div>
+          }
+        </div>
+
+        <!-- Order Summary -->
+        <div class="cart-summary card">
+          <h3 class="summary-title">Order Summary</h3>
+
+          <div class="summary-row">
+            <span>Subtotal ({{ cartService.cartCount() }} items)</span>
+            <span class="font-bold">৳{{ cartService.cartSubtotal() | number }}</span>
+          </div>
+
+          <div class="summary-row">
+            <span>Delivery</span>
+            <span class="text-secondary">Calculated at checkout</span>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="summary-row summary-total">
+            <span>Estimated Total</span>
+            <span>৳{{ cartService.cartSubtotal() | number }}</span>
+          </div>
+
+          @if (cartService.cartSubtotal() < settings.minimumOrderAmount) {
+            <div class="summary-notice">
+              ⚠️ Minimum order amount is ৳{{ settings.minimumOrderAmount | number }}.
+              Add ৳{{ (settings.minimumOrderAmount - cartService.cartSubtotal()) | number }} more.
+            </div>
+          }
+
+          <a routerLink="/checkout"
+            class="btn btn-primary btn-block btn-lg"
+            [class.disabled]="cartService.cartSubtotal() < settings.minimumOrderAmount"
+            id="proceed-checkout">
+            Proceed to Checkout
+          </a>
+
+          <a routerLink="/products" class="btn btn-ghost btn-block">← Continue Shopping</a>
+        </div>
+      </div>
+    } @else {
+      <app-empty-state
+        icon="🛒"
+        title="Your cart is empty"
+        subtitle="Looks like you haven't added anything to your cart yet. Browse our products and find something you love!"
+        actionLabel="Browse Products"
+        (actionClick)="goToProducts()"
+      />
+    }
+  </div>
+</div>

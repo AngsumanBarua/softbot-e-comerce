@@ -1,0 +1,64 @@
+<div class="admin-categories">
+  <div class="flex-between" style="margin-bottom: var(--space-lg)">
+    <h1 class="section-title" style="margin-bottom:0">Categories</h1>
+    <button class="btn btn-primary" (click)="openModal()">+ Add Category</button>
+  </div>
+
+  <div class="table-wrapper card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (cat of categories; track cat.id) {
+          <tr>
+            <td><strong>{{ cat.name }}</strong></td>
+            <td class="text-secondary">{{ cat.description }}</td>
+            <td>
+              <label class="toggle">
+                <input type="checkbox" [checked]="cat.isActive" (change)="toggleActive(cat.id)" />
+                <span class="toggle-slider"></span>
+              </label>
+            </td>
+            <td>
+              <button class="btn btn-ghost btn-sm" (click)="openModal(cat)">Edit</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal -->
+@if (showModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editingCategory ? 'Edit Category' : 'Add Category' }}</h3>
+        <button class="btn btn-ghost btn-icon" (click)="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Name</label>
+          <input type="text" class="form-input" [(ngModel)]="modalName" placeholder="Category name" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" [(ngModel)]="modalDesc" placeholder="Brief description" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" (click)="closeModal()">Cancel</button>
+        <button class="btn btn-primary" (click)="saveCategory()">
+          {{ editingCategory ? 'Update' : 'Create' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

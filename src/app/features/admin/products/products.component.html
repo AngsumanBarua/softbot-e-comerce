@@ -1,0 +1,121 @@
+<div class="admin-products">
+  <div class="flex-between" style="margin-bottom: var(--space-lg)">
+    <h1 class="section-title" style="margin-bottom:0">Products</h1>
+    <button class="btn btn-primary" (click)="openModal()">+ Add Product</button>
+  </div>
+
+  <div class="table-wrapper card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Categories</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of products; track p.id) {
+          <tr>
+            <td><strong>{{ p.name }}</strong></td>
+            <td>
+              <span class="text-sm text-secondary">{{ getCategoryNames(p.categoryIds) }}</span>
+            </td>
+            <td>৳{{ p.price | number }}</td>
+            <td>
+              <span [class.text-error]="p.stockQuantity === 0"
+                    [class.text-warning]="p.stockQuantity > 0 && p.stockQuantity <= 5">
+                {{ p.stockQuantity }}
+              </span>
+            </td>
+            <td>
+              <label class="toggle">
+                <input type="checkbox" [checked]="p.isActive" (change)="toggleActive(p.id)" />
+                <span class="toggle-slider"></span>
+              </label>
+            </td>
+            <td>
+              <button class="btn btn-ghost btn-sm" (click)="openModal(p)">Edit</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Product Modal -->
+@if (showModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" style="max-width: 600px" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editingProduct ? 'Edit Product' : 'Add Product' }}</h3>
+        <button class="btn btn-ghost btn-icon" (click)="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Product Name</label>
+          <input type="text" class="form-input" [(ngModel)]="form.name" placeholder="Product name" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" [(ngModel)]="form.description" placeholder="Product description" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Price (৳)</label>
+            <input type="number" class="form-input" [(ngModel)]="form.price" min="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Stock Quantity</label>
+            <input type="number" class="form-input" [(ngModel)]="form.stockQuantity" min="0" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Categories</label>
+          <div class="checkbox-grid">
+            @for (cat of allCategories; track cat.id) {
+              <label class="form-checkbox">
+                <input type="checkbox" [checked]="form.categoryIds.includes(cat.id)"
+                  (change)="toggleCategory(cat.id)" />
+                {{ cat.name }}
+              </label>
+            }
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Product Images</label>
+          <input type="file" class="form-input" accept="image/jpeg,image/png,image/webp,image/gif"
+            multiple (change)="onFilesSelected($event)" [disabled]="isUploading" />
+          <p class="text-xs text-secondary" style="margin-top: 6px">Upload up to 2 MB per image (stored locally for demo).</p>
+
+          <div class="form-row" style="margin-top: 12px; align-items: flex-end">
+            <input type="text" class="form-input" [(ngModel)]="imageUrl" placeholder="Or paste image URL" />
+            @if (imageUrl) {
+              <button type="button" class="btn btn-outline btn-sm" (click)="addImage()">Add URL</button>
+            }
+          </div>
+
+          @if (form.images.length > 0) {
+            <div class="image-preview-grid">
+              @for (img of form.images; track img; let i = $index) {
+                <div class="image-preview-item">
+                  <img [src]="img" alt="Product image {{ i + 1 }}" />
+                  <button type="button" class="btn btn-ghost btn-sm image-remove" (click)="removeImage(i)">✕</button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" (click)="closeModal()">Cancel</button>
+        <button class="btn btn-primary" (click)="saveProduct()">
+          {{ editingProduct ? 'Update' : 'Create' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

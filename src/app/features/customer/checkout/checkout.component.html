@@ -1,0 +1,175 @@
+<div class="page-wrapper">
+  <div class="checkout-page container page-content">
+    <h1 class="section-title">Checkout</h1>
+
+    @if (cartService.items().length === 0 && !orderPlaced) {
+      <app-empty-state icon="🛒" title="Your cart is empty"
+        subtitle="Add some products before checking out."
+        actionLabel="Browse Products" (actionClick)="goToProducts()" />
+    } @else if (orderPlaced && placedOrder) {
+      <!-- Order Confirmation -->
+      <div class="order-success card animate-scaleIn">
+        <div class="success-icon">✅</div>
+        <h2>Order Placed Successfully!</h2>
+        <p class="text-secondary">Your order has been received and is being processed.</p>
+
+        <div class="order-ref">
+          <span class="text-sm text-secondary">Order Reference Number</span>
+          <strong class="ref-number">{{ placedOrder.referenceNumber }}</strong>
+        </div>
+
+        <div class="success-details card">
+          <div class="summary-row">
+            <span>Total Amount</span>
+            <span class="font-bold">৳{{ placedOrder.totalAmount | number }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Payment Method</span>
+            <span>{{ placedOrder.paymentMethod }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Delivery To</span>
+            <span>{{ placedOrder.deliveryAddress }}</span>
+          </div>
+        </div>
+
+        <div class="success-actions">
+          <a routerLink="/track-order" class="btn btn-primary">Track Your Order</a>
+          <a routerLink="/products" class="btn btn-outline">Continue Shopping</a>
+        </div>
+      </div>
+    } @else {
+      <div class="checkout-layout">
+        <!-- Checkout Form -->
+        <div class="checkout-form">
+          <!-- Step 1: Customer Info -->
+          <div class="checkout-section card">
+            <h3 class="checkout-section-title">
+              <span class="step-number">1</span>
+              Customer Information
+            </h3>
+
+            @if (isLoggedIn) {
+              <div class="logged-in-info">
+                <p><strong>{{ currentUser!.name }}</strong></p>
+                <p class="text-sm text-secondary">{{ currentUser!.email }} • {{ currentUser!.mobile }}</p>
+                <p class="text-sm text-secondary">{{ currentUser!.address }}</p>
+              </div>
+            } @else {
+              <div class="guest-form">
+                <div class="form-group">
+                  <label class="form-label">Full Name *</label>
+                  <input type="text" class="form-input" [(ngModel)]="guestName" placeholder="Enter your name" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Mobile Number *</label>
+                  <input type="tel" class="form-input" [(ngModel)]="guestMobile" placeholder="e.g. 01711111111" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Delivery Address *</label>
+                  <textarea class="form-textarea" [(ngModel)]="guestAddress" placeholder="Enter full delivery address" rows="2"></textarea>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Step 2: Delivery Zone -->
+          <div class="checkout-section card">
+            <h3 class="checkout-section-title">
+              <span class="step-number">2</span>
+              Delivery Zone
+            </h3>
+
+            <div class="zone-options">
+              <label class="zone-option" [class.selected]="deliveryZone === 'inside'">
+                <input type="radio" name="zone" value="inside" [(ngModel)]="deliveryZone" />
+                <div class="zone-content">
+                  <strong>Inside {{ settings.regionName }}</strong>
+                  <span class="text-accent font-bold">৳{{ settings.insideDeliveryCharge }}</span>
+                </div>
+              </label>
+              <label class="zone-option" [class.selected]="deliveryZone === 'outside'">
+                <input type="radio" name="zone" value="outside" [(ngModel)]="deliveryZone" />
+                <div class="zone-content">
+                  <strong>Outside {{ settings.regionName }}</strong>
+                  <span class="text-accent font-bold">৳{{ settings.outsideDeliveryCharge }}</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Step 3: Payment Method -->
+          <div class="checkout-section card">
+            <h3 class="checkout-section-title">
+              <span class="step-number">3</span>
+              Payment Method
+            </h3>
+
+            <div class="zone-options">
+              <label class="zone-option selected">
+                <input type="radio" name="payment" value="cod" checked disabled />
+                <div class="zone-content">
+                  <strong>💰 Cash on Delivery</strong>
+                  <span class="badge badge-success">Active</span>
+                </div>
+              </label>
+              <label class="zone-option disabled">
+                <input type="radio" name="payment" value="online" disabled />
+                <div class="zone-content">
+                  <strong>💳 Online Payment</strong>
+                  <span class="badge badge-neutral">Coming Soon</span>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="checkout-summary card">
+          <h3 class="summary-title">Order Summary</h3>
+
+          <div class="summary-items">
+            @for (item of cartService.items(); track item.productId) {
+              <div class="summary-item">
+                <span class="item-name-qty">{{ item.productName }} × {{ item.quantity }}</span>
+                <span class="font-bold">৳{{ (item.discountedPrice * item.quantity) | number }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span>৳{{ cartService.cartSubtotal() | number }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Delivery Charge</span>
+            <span>৳{{ deliveryCharge | number }}</span>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="summary-row summary-total">
+            <span>Total</span>
+            <span>৳{{ total | number }}</span>
+          </div>
+
+          @if (errorMessage) {
+            <div class="auth-error" style="margin-top: 12px;">{{ errorMessage }}</div>
+          }
+
+          <button class="btn btn-accent btn-block btn-lg"
+            (click)="placeOrder()" [disabled]="isPlacing"
+            id="place-order-btn">
+            @if (isPlacing) {
+              Placing Order...
+            } @else {
+              Confirm & Place Order
+            }
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

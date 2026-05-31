@@ -1,0 +1,107 @@
+<div class="page-wrapper">
+  <div class="home-page">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-bg"></div>
+      <div class="container hero-content animate-fadeIn">
+        <span class="hero-badge badge badge-primary">🚀 New Season Collection</span>
+        <h1 class="hero-title">
+          Discover Amazing<br />
+          <span class="hero-gradient">Products & Deals</span>
+        </h1>
+        <p class="hero-subtitle">
+          Shop the latest trends with incredible discounts. Free delivery on orders above
+          ৳{{ settings.minimumOrderAmount | number }}.
+        </p>
+        <div class="hero-actions">
+          <a routerLink="/products" class="btn btn-primary btn-lg">Browse Products</a>
+          <a routerLink="/track-order" class="btn btn-outline btn-lg">Track Order</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="section container">
+      <div class="section-header">
+        <h2 class="section-title">Shop by Category</h2>
+        <a routerLink="/products" class="btn btn-ghost">View All →</a>
+      </div>
+      <div class="category-grid">
+        @for (cat of activeCategories; track cat.id) {
+          <a [routerLink]="['/products']" [queryParams]="{ category: cat.id }" class="category-card">
+            <div class="category-icon">{{ getCategoryIcon(cat.name) }}</div>
+            <h3 class="category-name">{{ cat.name }}</h3>
+            <p class="category-count">{{ getProductCount(cat.id) }} products</p>
+          </a>
+        }
+      </div>
+    </section>
+
+    <!-- Featured / On Sale Products -->
+    <section class="section container">
+      <div class="section-header">
+        <h2 class="section-title">🔥 Hot Deals</h2>
+        <a routerLink="/products" class="btn btn-ghost">View All →</a>
+      </div>
+      <div class="product-grid grid grid-4">
+        @for (product of onSaleProducts; track product.id) {
+          <app-product-card [product]="product" [display]="getDisplay(product)" />
+        }
+      </div>
+      @if (onSaleProducts.length === 0) {
+        <app-empty-state
+          icon="🏷️"
+          title="No active deals"
+          subtitle="Check back soon for amazing offers!"
+        />
+      }
+    </section>
+
+    <!-- Newest Products -->
+    <section class="section container">
+      <div class="section-header">
+        <h2 class="section-title">✨ Newest Arrivals</h2>
+        <a routerLink="/products" [queryParams]="{ sort: 'newest' }" class="btn btn-ghost">View All →</a>
+      </div>
+      <div class="product-grid grid grid-4">
+        @for (product of newestProducts; track product.id) {
+          <app-product-card [product]="product" [display]="getDisplay(product)" />
+        }
+      </div>
+    </section>
+
+    <!-- Delivery Info Banner -->
+    <section class="section container">
+      <div class="info-banner card-glass">
+        <div class="info-item">
+          <span class="info-icon">🚚</span>
+          <div>
+            <h4>Fast Delivery</h4>
+            <p>Inside {{ settings.regionName }}: ৳{{ settings.insideDeliveryCharge }}</p>
+          </div>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">🌍</span>
+          <div>
+            <h4>Nationwide Shipping</h4>
+            <p>Outside {{ settings.regionName }}: ৳{{ settings.outsideDeliveryCharge }}</p>
+          </div>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">💰</span>
+          <div>
+            <h4>Cash on Delivery</h4>
+            <p>Pay when you receive</p>
+          </div>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">📦</span>
+          <div>
+            <h4>Order Tracking</h4>
+            <p>Track your order anytime</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

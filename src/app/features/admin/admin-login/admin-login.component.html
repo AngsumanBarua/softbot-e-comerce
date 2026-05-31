@@ -1,0 +1,38 @@
+<div class="admin-login-page">
+  <div class="admin-login-card card animate-scaleIn">
+    <div class="admin-login-header">
+      <span class="admin-icon">🔐</span>
+      <h1>Admin Login</h1>
+      <p>Sign in to manage your store</p>
+    </div>
+
+    <form (ngSubmit)="onLogin()" class="auth-form">
+      <div class="form-group">
+        <label class="form-label" for="admin-email">Email</label>
+        <input type="email" id="admin-email" class="form-input" [class.error]="submitted && !email"
+          placeholder="admin@shop.com" [(ngModel)]="email" name="email" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="admin-password">Password</label>
+        <input type="password" id="admin-password" class="form-input" [class.error]="submitted && !password"
+          placeholder="Enter password" [(ngModel)]="password" name="password" required />
+      </div>
+
+      <label class="form-checkbox">
+        <input type="checkbox" [(ngModel)]="rememberMe" name="rememberMe" />
+        Remember me
+      </label>
+
+      @if (errorMessage) {
+        <div class="auth-error">{{ errorMessage }}</div>
+      }
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In to Dashboard</button>
+    </form>
+
+    <div class="admin-hint">
+      <p class="text-xs text-secondary">Default: admin&#64;shop.com / admin123</p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,8 @@
+@if (loadingService.loading()) {
+  <div class="spinner-overlay">
+    <div class="spinner-container">
+      <div class="spinner-ring"></div>
+      <p class="spinner-text">{{ loadingService.loadingText() }}</p>
+    </div>
+  </div>
+}

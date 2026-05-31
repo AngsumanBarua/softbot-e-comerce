@@ -1,0 +1,127 @@
+<div class="page-wrapper">
+  <div class="product-detail-page container page-content">
+    @if (product) {
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb">
+        <a routerLink="/">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <a routerLink="/products">Products</a>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current">{{ product.name }}</span>
+      </nav>
+
+      <div class="detail-layout animate-fadeIn">
+        <!-- Image Gallery -->
+        <div class="detail-gallery">
+          <div class="gallery-main">
+            @if (product.images[0]) {
+              <img [src]="product.images[0]" [alt]="product.name" class="gallery-image" />
+            } @else {
+              <div class="gallery-placeholder">
+                <span>{{ product.name.charAt(0) }}</span>
+              </div>
+            }
+            @if (display.hasActiveOffer) {
+              <div class="detail-offer-badge badge badge-accent">
+                {{ display.discountPercentage }}% OFF
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Product Info -->
+        <div class="detail-info">
+          <!-- Categories -->
+          <div class="detail-categories">
+            @for (cat of display.categoryNames; track cat) {
+              <span class="badge badge-neutral">{{ cat }}</span>
+            }
+          </div>
+
+          <h1 class="detail-title">{{ product.name }}</h1>
+
+          <!-- Price -->
+          <div class="detail-price">
+            @if (display.hasActiveOffer) {
+              <span class="price-original line-through">৳{{ product.price | number }}</span>
+              <span class="price-sale badge badge-accent">Save {{ display.discountPercentage }}%</span>
+            }
+            <span class="price-current" [class.has-discount]="display.hasActiveOffer">
+              ৳{{ display.discountedPrice | number }}
+            </span>
+          </div>
+
+          <!-- Stock Status -->
+          <div class="detail-stock">
+            @if (product.stockQuantity > 0) {
+              <span class="badge badge-success">✓ In Stock ({{ product.stockQuantity }} available)</span>
+            } @else {
+              <span class="badge badge-error">✕ Out of Stock</span>
+            }
+          </div>
+
+          <!-- Description -->
+          <div class="detail-description">
+            <h3>Description</h3>
+            <p>{{ product.description }}</p>
+          </div>
+
+          <!-- Quantity & Add to Cart -->
+          <div class="detail-actions">
+            <div class="qty-stepper">
+              <button (click)="decrementQty()" [disabled]="quantity <= 1">−</button>
+              <span class="qty-value">{{ quantity }}</span>
+              <button (click)="incrementQty()" [disabled]="quantity >= product.stockQuantity">+</button>
+            </div>
+
+            <button
+              class="btn btn-primary btn-lg"
+              [disabled]="product.stockQuantity === 0"
+              (click)="addToCart()"
+              id="detail-add-to-cart"
+            >
+              @if (product.stockQuantity === 0) {
+                Out of Stock
+              } @else {
+                Add to Cart — ৳{{ (display.discountedPrice * quantity) | number }}
+              }
+            </button>
+          </div>
+
+          <!-- Delivery Info -->
+          <div class="detail-delivery card">
+            <div class="delivery-row">
+              <span>🚚</span>
+              <div>
+                <strong>Delivery inside {{ settings.regionName }}</strong>
+                <p class="text-sm text-secondary">৳{{ settings.insideDeliveryCharge }}</p>
+              </div>
+            </div>
+            <div class="delivery-row">
+              <span>🌍</span>
+              <div>
+                <strong>Delivery outside {{ settings.regionName }}</strong>
+                <p class="text-sm text-secondary">৳{{ settings.outsideDeliveryCharge }}</p>
+              </div>
+            </div>
+            <div class="delivery-row">
+              <span>💰</span>
+              <div>
+                <strong>Cash on Delivery</strong>
+                <p class="text-sm text-secondary">Pay when you receive your order</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <app-empty-state
+        icon="🔍"
+        title="Product not found"
+        subtitle="The product you're looking for doesn't exist or has been removed."
+        actionLabel="Browse Products"
+        (actionClick)="goToProducts()"
+      />
+    }
+  </div>
+</div>

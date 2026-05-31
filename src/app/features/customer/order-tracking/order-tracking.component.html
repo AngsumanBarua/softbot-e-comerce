@@ -1,0 +1,115 @@
+<div class="page-wrapper">
+  <div class="tracking-page container page-content">
+    <div class="tracking-header animate-fadeIn">
+      <h1 class="section-title">Track Your Order</h1>
+      <p class="text-secondary">Enter your order reference number or mobile number to check status.</p>
+    </div>
+
+    <div class="tracking-search card animate-scaleIn">
+      <div class="search-tabs">
+        <button class="tab" [class.active]="searchMode === 'reference'" (click)="searchMode = 'reference'">
+          By Order ID
+        </button>
+        <button class="tab" [class.active]="searchMode === 'mobile'" (click)="searchMode = 'mobile'">
+          By Mobile Number
+        </button>
+      </div>
+
+      <div class="search-form">
+        @if (searchMode === 'reference') {
+          <input type="text" class="form-input" placeholder="e.g. ORD-12345678"
+            [(ngModel)]="searchValue" (keyup.enter)="search()" id="track-input" />
+        } @else {
+          <input type="tel" class="form-input" placeholder="e.g. 01711111111"
+            [(ngModel)]="searchValue" (keyup.enter)="search()" id="track-mobile-input" />
+        }
+        <button class="btn btn-primary" (click)="search()" [disabled]="!searchValue.trim()">
+          Search
+        </button>
+      </div>
+    </div>
+
+    @if (searched) {
+      @if (orders.length > 0) {
+        <div class="tracking-results animate-slideUp">
+          @for (order of orders; track order.id) {
+            <div class="order-card card">
+              <div class="order-card-header">
+                <div>
+                  <span class="text-sm text-secondary">Order Reference</span>
+                  <strong class="order-ref">{{ order.referenceNumber }}</strong>
+                </div>
+                <span class="badge"
+                  [class.badge-warning]="order.status === 'Requested'"
+                  [class.badge-info]="order.status === 'Pending'"
+                  [class.badge-error]="order.status === 'Rejected'"
+                  [class.badge-success]="order.status === 'Delivered'">
+                  {{ order.status }}
+                </span>
+              </div>
+
+              <!-- Status Timeline -->
+              <div class="status-timeline">
+                <div class="timeline-step" [class.active]="true" [class.completed]="isStepComplete(order, 1)">
+                  <div class="timeline-dot"></div>
+                  <span>Order Placed</span>
+                </div>
+                <div class="timeline-line" [class.active]="isStepComplete(order, 1)"></div>
+                <div class="timeline-step" [class.active]="isStepComplete(order, 1)"
+                  [class.completed]="isStepComplete(order, 2)" [class.rejected]="order.status === 'Rejected'">
+                  <div class="timeline-dot"></div>
+                  <span>{{ order.status === 'Rejected' ? 'Rejected' : 'Approved' }}</span>
+                </div>
+                <div class="timeline-line" [class.active]="isStepComplete(order, 2)"></div>
+                <div class="timeline-step" [class.active]="isStepComplete(order, 2)"
+                  [class.completed]="isStepComplete(order, 3)">
+                  <div class="timeline-dot"></div>
+                  <span>Delivered</span>
+                </div>
+              </div>
+
+              @if (order.status === 'Rejected' && order.rejectionNote) {
+                <div class="rejection-note">
+                  <strong>Reason:</strong> {{ order.rejectionNote }}
+                </div>
+              }
+
+              <!-- Order Items -->
+              <div class="order-items-summary">
+                @for (item of order.items; track item.productId) {
+                  <div class="order-item-row">
+                    <span>{{ item.productName }} × {{ item.quantity }}</span>
+                    <span>৳{{ item.total | number }}</span>
+                  </div>
+                }
+                <div class="divider"></div>
+                <div class="order-item-row">
+                  <span>Subtotal</span>
+                  <span>৳{{ order.subtotal | number }}</span>
+                </div>
+                <div class="order-item-row">
+                  <span>Delivery</span>
+                  <span>৳{{ order.deliveryCharge | number }}</span>
+                </div>
+                <div class="order-item-row font-bold">
+                  <span>Total</span>
+                  <span>৳{{ order.totalAmount | number }}</span>
+                </div>
+              </div>
+
+              <div class="order-meta text-xs text-secondary">
+                Placed on {{ order.createdAt | date:'medium' }} • {{ order.paymentMethod }}
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <app-empty-state
+          icon="📦"
+          title="No orders found"
+          subtitle="We couldn't find any orders matching your search. Please check your order ID or mobile number."
+        />
+      }
+    }
+  </div>
+</div>

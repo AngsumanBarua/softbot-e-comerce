@@ -1,0 +1,63 @@
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" [class.open]="sidebarOpen">
+    <div class="sidebar-header">
+      <span class="brand-icon">🛒</span>
+      <span class="brand-text">Shop<span class="brand-accent">Wave</span></span>
+      <span class="text-xs badge badge-primary">Admin</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/admin/dashboard" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
+        <span class="sidebar-icon">📊</span> Dashboard
+      </a>
+      <a routerLink="/admin/categories" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
+        <span class="sidebar-icon">📂</span> Categories
+      </a>
+      <a routerLink="/admin/products" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
+        <span class="sidebar-icon">📦</span> Products
+      </a>
+      <a routerLink="/admin/offers" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
+        <span class="sidebar-icon">🏷️</span> Offers
+      </a>
+      <a routerLink="/admin/orders" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
+        <span class="sidebar-icon">🛍️</span> Orders
+        @if (pendingCount > 0) {
+          <span class="sidebar-badge">{{ pendingCount }}</span>
+        }
+      </a>
+      <a routerLink="/admin/settings" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
+        <span class="sidebar-icon">⚙️</span> Settings
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a routerLink="/" class="sidebar-link" (click)="closeSidebar()">
+        <span class="sidebar-icon">🏠</span> View Store
+      </a>
+      <button class="sidebar-link" (click)="onLogout()">
+        <span class="sidebar-icon">🚪</span> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <button class="hamburger show-mobile" (click)="sidebarOpen = !sidebarOpen">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-right">
+        <span class="text-sm text-secondary">Welcome, {{ authService.userName() }}</span>
+      </div>
+    </header>
+
+    <div class="admin-content">
+      <router-outlet />
+    </div>
+  </main>
+</div>
+
+@if (sidebarOpen) {
+  <div class="sidebar-overlay show-mobile" (click)="sidebarOpen = false"></div>
+}

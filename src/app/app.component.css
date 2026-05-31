@@ -1,0 +1,7 @@
+.app-main {
+  min-height: calc(100vh - var(--navbar-height, 64px));
+}
+
+:host {
+  display: block;
+}

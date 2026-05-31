@@ -1,0 +1,98 @@
+<div class="dashboard">
+  <h1 class="section-title">Dashboard</h1>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid animate-fadeIn">
+    <div class="stat-card card">
+      <div class="stat-icon" style="background: var(--primary-bg); color: var(--primary)">📦</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ totalProducts }}</span>
+        <span class="stat-label">Total Products</span>
+      </div>
+    </div>
+    <div class="stat-card card">
+      <div class="stat-icon" style="background: var(--info-bg); color: var(--info)">🛍️</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ totalOrders }}</span>
+        <span class="stat-label">Total Orders</span>
+      </div>
+    </div>
+    <div class="stat-card card">
+      <div class="stat-icon" style="background: var(--warning-bg); color: var(--warning)">⏳</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ requestedOrders }}</span>
+        <span class="stat-label">New Requests</span>
+      </div>
+    </div>
+    <div class="stat-card card">
+      <div class="stat-icon" style="background: var(--success-bg); color: var(--success)">👥</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ totalCustomers }}</span>
+        <span class="stat-label">Customers</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <!-- Recent Orders -->
+    <div class="card animate-fadeIn">
+      <div class="flex-between" style="margin-bottom: var(--space-lg)">
+        <h3>Recent Orders</h3>
+        <a routerLink="/admin/orders" class="btn btn-ghost btn-sm">View All →</a>
+      </div>
+
+      @if (recentOrders.length > 0) {
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Customer</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (order of recentOrders; track order.id) {
+                <tr>
+                  <td><strong class="text-primary-color">{{ order.referenceNumber }}</strong></td>
+                  <td>{{ order.customerName }}</td>
+                  <td>৳{{ order.totalAmount | number }}</td>
+                  <td>
+                    <span class="badge"
+                      [class.badge-warning]="order.status === 'Requested'"
+                      [class.badge-info]="order.status === 'Pending'"
+                      [class.badge-error]="order.status === 'Rejected'"
+                      [class.badge-success]="order.status === 'Delivered'">
+                      {{ order.status }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="text-secondary text-sm text-center" style="padding: 32px 0">No orders yet</p>
+      }
+    </div>
+
+    <!-- Low Stock -->
+    <div class="card animate-fadeIn">
+      <h3 style="margin-bottom: var(--space-lg)">Low Stock Products</h3>
+      @if (lowStockProducts.length > 0) {
+        @for (p of lowStockProducts; track p.id) {
+          <div class="low-stock-item">
+            <span>{{ p.name }}</span>
+            <span class="badge" [class.badge-error]="p.stockQuantity === 0"
+              [class.badge-warning]="p.stockQuantity > 0">
+              {{ p.stockQuantity }} left
+            </span>
+          </div>
+        }
+      } @else {
+        <p class="text-secondary text-sm text-center" style="padding: 32px 0">All products well stocked 👍</p>
+      }
+    </div>
+  </div>
+</div>

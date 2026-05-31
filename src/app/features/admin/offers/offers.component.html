@@ -1,0 +1,119 @@
+<div class="admin-offers">
+  <div class="flex-between" style="margin-bottom: var(--space-lg)">
+    <h1 class="section-title" style="margin-bottom:0">Offers & Discounts</h1>
+    <button class="btn btn-primary" (click)="openModal()">+ Add Offer</button>
+  </div>
+
+  <p class="text-secondary text-sm" style="margin-bottom: var(--space-lg)">
+    Priority: product-level → category-level → global. Product offers override category offers for the same item.
+  </p>
+
+  <div class="table-wrapper card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Level</th>
+          <th>Applies To</th>
+          <th>Discount</th>
+          <th>Valid Period</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (offer of offers; track offer.id) {
+          <tr>
+            <td><span class="badge badge-neutral">{{ offer.level }}</span></td>
+            <td>{{ getTargetLabel(offer) }}</td>
+            <td class="text-accent font-bold">{{ offer.discountPercentage }}%</td>
+            <td class="text-sm text-secondary">
+              {{ offer.startDate | date:'mediumDate' }} — {{ offer.endDate | date:'mediumDate' }}
+            </td>
+            <td>
+              <label class="toggle">
+                <input type="checkbox" [checked]="offer.isActive" (change)="toggleActive(offer)" />
+                <span class="toggle-slider"></span>
+              </label>
+            </td>
+            <td class="flex gap-sm">
+              <button class="btn btn-ghost btn-sm" (click)="openModal(offer)">Edit</button>
+              <button class="btn btn-ghost btn-sm text-error" (click)="deleteOffer(offer.id)">Delete</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="text-center text-secondary" style="padding: 32px">No offers yet</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (showModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" style="max-width: 520px" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editingOffer ? 'Edit Offer' : 'Add Offer' }}</h3>
+        <button class="btn btn-ghost btn-icon" (click)="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Offer Level</label>
+          <select class="form-input" [(ngModel)]="form.level" (ngModelChange)="onLevelChange()">
+            <option [value]="OfferLevel.Global">Global (all products)</option>
+            <option [value]="OfferLevel.Category">Category</option>
+            <option [value]="OfferLevel.Product">Product</option>
+          </select>
+        </div>
+
+        @if (form.level === OfferLevel.Category) {
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-input" [(ngModel)]="form.targetId">
+              @for (cat of categories; track cat.id) {
+                <option [value]="cat.id">{{ cat.name }}</option>
+              }
+            </select>
+          </div>
+        }
+
+        @if (form.level === OfferLevel.Product) {
+          <div class="form-group">
+            <label class="form-label">Product</label>
+            <select class="form-input" [(ngModel)]="form.targetId">
+              @for (p of products; track p.id) {
+                <option [value]="p.id">{{ p.name }}</option>
+              }
+            </select>
+          </div>
+        }
+
+        <div class="form-group">
+          <label class="form-label">Discount (%)</label>
+          <input type="number" class="form-input" [(ngModel)]="form.discountPercentage" min="1" max="100" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Start Date</label>
+            <input type="date" class="form-input" [(ngModel)]="form.startDate" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">End Date</label>
+            <input type="date" class="form-input" [(ngModel)]="form.endDate" />
+          </div>
+        </div>
+
+        <label class="form-checkbox">
+          <input type="checkbox" [(ngModel)]="form.isActive" />
+          Active
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" (click)="closeModal()">Cancel</button>
+        <button class="btn btn-primary" (click)="saveOffer()">{{ editingOffer ? 'Update' : 'Create' }}</button>
+      </div>
+    </div>
+  </div>
+}

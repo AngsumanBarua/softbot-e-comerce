@@ -1,0 +1,101 @@
+<div class="page-wrapper">
+  <div class="profile-page container page-content">
+    <h1 class="section-title">My Profile</h1>
+
+    <div class="profile-layout">
+      <!-- Profile Info -->
+      <div class="profile-card card animate-fadeIn">
+        <div class="profile-header">
+          <div class="profile-avatar">{{ user?.name?.charAt(0)?.toUpperCase() }}</div>
+          <div>
+            <h2>{{ user?.name }}</h2>
+            <p class="text-sm text-secondary">{{ user?.email }}</p>
+          </div>
+        </div>
+
+        <form (ngSubmit)="updateProfile()" class="profile-form">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-input" [(ngModel)]="editName" name="name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" [(ngModel)]="editEmail" name="email" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mobile</label>
+            <input type="tel" class="form-input" [(ngModel)]="editMobile" name="mobile" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Delivery Address</label>
+            <textarea class="form-textarea" [(ngModel)]="editAddress" name="address" rows="2"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+      </div>
+
+      <!-- Order History -->
+      <div class="profile-orders animate-fadeIn">
+        <h2 class="section-title" style="font-size: var(--font-xl);">Order History</h2>
+
+        @if (orders.length > 0) {
+          @for (order of orders; track order.id) {
+            <div class="order-history-card card" (click)="toggleOrderDetail(order.id)">
+              <div class="order-history-header">
+                <div>
+                  <strong class="text-primary-color">{{ order.referenceNumber }}</strong>
+                  <span class="text-xs text-secondary"> • {{ order.createdAt | date:'mediumDate' }}</span>
+                </div>
+                <div class="flex gap-sm" style="align-items: center">
+                  <span class="font-bold">৳{{ order.totalAmount | number }}</span>
+                  <span class="badge"
+                    [class.badge-warning]="order.status === 'Requested'"
+                    [class.badge-info]="order.status === 'Pending'"
+                    [class.badge-error]="order.status === 'Rejected'"
+                    [class.badge-success]="order.status === 'Delivered'">
+                    {{ order.status }}
+                  </span>
+                </div>
+              </div>
+
+              @if (expandedOrderId === order.id) {
+                <div class="order-detail-expanded animate-slideUp">
+                  <div class="divider"></div>
+                  @for (item of order.items; track item.productId) {
+                    <div class="order-item-row">
+                      <span>{{ item.productName }} × {{ item.quantity }}</span>
+                      <span>৳{{ item.total | number }}</span>
+                    </div>
+                  }
+                  <div class="divider"></div>
+                  <div class="order-item-row">
+                    <span>Subtotal</span><span>৳{{ order.subtotal | number }}</span>
+                  </div>
+                  <div class="order-item-row">
+                    <span>Delivery</span><span>৳{{ order.deliveryCharge | number }}</span>
+                  </div>
+                  <div class="order-item-row font-bold">
+                    <span>Total</span><span>৳{{ order.totalAmount | number }}</span>
+                  </div>
+                  @if (order.rejectionNote) {
+                    <div class="rejection-note" style="margin-top: 12px">
+                      <strong>Rejection Reason:</strong> {{ order.rejectionNote }}
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        } @else {
+          <app-empty-state
+            icon="📦"
+            title="No orders yet"
+            subtitle="Your order history will appear here once you place an order."
+            actionLabel="Start Shopping"
+            (actionClick)="goToProducts()"
+          />
+        }
+      </div>
+    </div>
+  </div>
+</div>
