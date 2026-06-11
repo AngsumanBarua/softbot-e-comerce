@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-md);
-  background: radial-gradient(ellipse at 50% 50%, rgba(108, 99, 255, 0.08) 0%, transparent 70%);
+  background: radial-gradient(ellipse at 50% 50%, rgba(74, 124, 89, 0.06) 0%, transparent 70%);
 }
 
 .admin-login-card {

@@ -10,8 +10,8 @@
 .hero-bg {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 30% 50%, rgba(108, 99, 255, 0.15) 0%, transparent 60%),
-              radial-gradient(ellipse at 70% 80%, rgba(255, 107, 53, 0.1) 0%, transparent 50%);
+  background: radial-gradient(ellipse at 30% 50%, rgba(74, 124, 89, 0.10) 0%, transparent 60%),
+              radial-gradient(ellipse at 70% 80%, rgba(196, 115, 59, 0.08) 0%, transparent 50%);
   z-index: 0;
 }
 

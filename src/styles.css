@@ -6,55 +6,60 @@
 
 /* ---------- CSS Custom Properties ---------- */
 :root {
-  /* Primary palette */
-  --primary: #6C63FF;
-  --primary-dark: #5A52D5;
-  --primary-light: #8B85FF;
-  --primary-bg: rgba(108, 99, 255, 0.08);
+  /*
+   * ── Theme Colors ──
+   * Keep in sync with: src/app/core/constants/theme.constants.ts
+   */
 
-  /* Accent */
-  --accent: #FF6B35;
-  --accent-dark: #E55A28;
-  --accent-light: #FF8A5C;
+  /* Primary palette — natural forest green */
+  --primary: #4A7C59;
+  --primary-dark: #3D6649;
+  --primary-light: #6B9E7A;
+  --primary-bg: rgba(74, 124, 89, 0.08);
+
+  /* Accent — warm terracotta / amber */
+  --accent: #C4733B;
+  --accent-dark: #A85F2D;
+  --accent-light: #D9925E;
 
   /* Success / Error / Warning / Info */
   --success: #10B981;
   --success-bg: rgba(16, 185, 129, 0.1);
   --error: #EF4444;
-  --error-bg: rgba(239, 68, 68, 0.1);
+  --error-bg: rgba(239, 68, 68, 0.08);
   --warning: #F59E0B;
-  --warning-bg: rgba(245, 158, 11, 0.1);
+  --warning-bg: rgba(245, 158, 11, 0.08);
   --info: #3B82F6;
-  --info-bg: rgba(59, 130, 246, 0.1);
+  --info-bg: rgba(59, 130, 246, 0.08);
 
-  /* Neutrals */
-  --bg-primary: #0F1117;
-  --bg-secondary: #1A1D2E;
-  --bg-tertiary: #242838;
-  --bg-card: #1E2235;
-  --bg-card-hover: #252A40;
-  --bg-input: #1A1D2E;
-  --bg-overlay: rgba(0, 0, 0, 0.6);
+  /* Neutrals — warm off-white / natural */
+  --bg-primary: #FAFAF7;
+  --bg-secondary: #F2F0EB;
+  --bg-tertiary: #E8E5DE;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F7F5F0;
+  --bg-input: #F2F0EB;
+  --bg-overlay: rgba(0, 0, 0, 0.45);
 
-  --text-primary: #F1F1F6;
-  --text-secondary: #A0A3B5;
-  --text-tertiary: #6B6F82;
-  --text-inverse: #0F1117;
+  --text-primary: #2C2C2C;
+  --text-secondary: #6B6B6B;
+  --text-tertiary: #9E9E9E;
+  --text-inverse: #FAFAF7;
 
-  --border-color: #2D3148;
-  --border-light: #363B52;
+  --border-color: #E0DDD6;
+  --border-light: #D4D0C8;
 
   /* Glassmorphism */
-  --glass-bg: rgba(30, 34, 53, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-bg: rgba(255, 255, 255, 0.75);
+  --glass-border: rgba(0, 0, 0, 0.06);
   --glass-blur: 16px;
 
-  /* Shadows */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.25);
-  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.3);
-  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.4);
-  --shadow-glow: 0 0 20px rgba(108, 99, 255, 0.2);
+  /* Shadows — softer for light backgrounds */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.10);
+  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.12);
+  --shadow-glow: 0 0 20px rgba(74, 124, 89, 0.15);
 
   /* Radii */
   --radius-sm: 6px;
@@ -126,13 +131,13 @@ body {
 }
 
 a {
-  color: var(--primary-light);
+  color: var(--primary);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
 
 a:hover {
-  color: var(--primary);
+  color: var(--primary-dark);
 }
 
 img {
@@ -270,24 +275,24 @@ ul, ol {
 .btn-primary {
   background: linear-gradient(135deg, var(--primary), var(--primary-dark));
   color: white;
-  box-shadow: 0 2px 8px rgba(108, 99, 255, 0.25);
+  box-shadow: 0 2px 8px rgba(74, 124, 89, 0.25);
 }
 
 .btn-primary:hover:not(:disabled) {
   background: linear-gradient(135deg, var(--primary-light), var(--primary));
-  box-shadow: 0 4px 16px rgba(108, 99, 255, 0.35);
+  box-shadow: 0 4px 16px rgba(74, 124, 89, 0.35);
   transform: translateY(-1px);
 }
 
 .btn-accent {
   background: linear-gradient(135deg, var(--accent), var(--accent-dark));
   color: white;
-  box-shadow: 0 2px 8px rgba(255, 107, 53, 0.25);
+  box-shadow: 0 2px 8px rgba(196, 115, 59, 0.25);
 }
 
 .btn-accent:hover:not(:disabled) {
   background: linear-gradient(135deg, var(--accent-light), var(--accent));
-  box-shadow: 0 4px 16px rgba(255, 107, 53, 0.35);
+  box-shadow: 0 4px 16px rgba(196, 115, 59, 0.35);
   transform: translateY(-1px);
 }
 
@@ -361,11 +366,13 @@ ul, ol {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: var(--space-lg);
+  box-shadow: var(--shadow-sm);
   transition: all var(--transition-base);
 }
 
 .card:hover {
   border-color: var(--border-light);
+  box-shadow: var(--shadow-md);
 }
 
 .card-glass {
@@ -390,11 +397,11 @@ ul, ol {
 
 .badge-primary {
   background: var(--primary-bg);
-  color: var(--primary-light);
+  color: var(--primary);
 }
 
 .badge-accent {
-  background: rgba(255, 107, 53, 0.12);
+  background: rgba(196, 115, 59, 0.10);
   color: var(--accent);
 }
 
